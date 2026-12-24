@@ -3,7 +3,7 @@
 from collections.abc import AsyncGenerator
 
 from aiohttp import ClientSession
-from aioresponses import aioresponses
+from aiointercept import aiointercept
 import pytest
 
 from ovoenergy import OVOEnergy
@@ -31,9 +31,9 @@ from . import (
 
 
 @pytest.fixture(autouse=True)
-def mock_aioresponse():
+async def mock_aioresponse():
     """Return a client session."""
-    with aioresponses() as mocker:
+    async with aiointercept(mock_external_urls=True) as mocker:
         mocker.post(
             AUTH_LOGIN_URL,
             payload=RESPONSE_JSON_AUTH,

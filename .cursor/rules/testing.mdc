@@ -20,7 +20,7 @@ description: Testing guidelines and patterns
 
 ## Mocking HTTP Requests
 
-- Use `aioresponses` to mock all HTTP requests
+- Use `aiointercept` to mock all HTTP requests
 - Mock all external API endpoints in [tests/conftest.py](mdc:tests/conftest.py)
 - Use `mock_aioresponse` fixture for individual test mocking
 - Always mock both successful and error responses

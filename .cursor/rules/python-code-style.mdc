@@ -42,7 +42,7 @@ description: Python code style and best practices
 
 ## Testing Patterns
 
-- Use `aioresponses` for mocking HTTP requests
+- Use `aiointercept` for mocking HTTP requests
 - Use `pytest-asyncio` for async test functions
 - Use `syrupy` for snapshot testing
 - Mock all external API calls in tests

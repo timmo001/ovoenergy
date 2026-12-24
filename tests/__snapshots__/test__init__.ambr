@@ -23,20 +23,213 @@
   'test'
 # ---
 # name: test_bootstrap[bootstrap_accounts]
-  BootstrapAccounts(account_ids=[123456789], customer_id='5cafe9c4-a942-46b5-a67c-5882eba0a03c', selected_account_id=123456789, accounts=[Account(account_id=123456789, is_payg=None, is_blocked=None, supplies=[Supply(mpxn='3456766576', fuel='gas', is_onboarding=False, start=None, is_payg=False, supply_point_info=SupplyPointInfo(meter_type='AB123', meter_not_found=False, address=['ADDR', 'SW1A 1AA'])), Supply(mpxn='4536756746', fuel='electricity', is_onboarding=False, start=None, is_payg=False, supply_point_info=SupplyPointInfo(meter_type='AB123', meter_not_found=False, address=['ADDR', 'SW1A 1AA']))])], is_first_login=False)
+  BootstrapAccounts(
+    account_ids=list([
+      123456789,
+    ]),
+    accounts=list([
+      Account(
+        account_id=123456789,
+        is_blocked=None,
+        is_payg=None,
+        supplies=list([
+          Supply(
+            fuel='gas',
+            is_onboarding=False,
+            is_payg=False,
+            mpxn='3456766576',
+            start=None,
+            supply_point_info=SupplyPointInfo(
+              address=list([
+                'ADDR',
+                'SW1A 1AA',
+              ]),
+              meter_not_found=False,
+              meter_type='AB123',
+            ),
+          ),
+          Supply(
+            fuel='electricity',
+            is_onboarding=False,
+            is_payg=False,
+            mpxn='4536756746',
+            start=None,
+            supply_point_info=SupplyPointInfo(
+              address=list([
+                'ADDR',
+                'SW1A 1AA',
+              ]),
+              meter_not_found=False,
+              meter_type='AB123',
+            ),
+          ),
+        ]),
+      ),
+    ]),
+    customer_id='5cafe9c4-a942-46b5-a67c-5882eba0a03c',
+    is_first_login=False,
+    selected_account_id=123456789,
+  )
 # ---
 # name: test_bootstrap_custom_account[bootstrap_accounts_custom_account]
-  OVODailyUsage(electricity=[OVODailyElectricity(consumption=10.24, interval=OVOInterval(start=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=datetime.timezone.utc), end=datetime.datetime(2024, 1, 1, 23, 59, 59, 999000, tzinfo=datetime.timezone.utc)), meter_readings=OVOMeterReadings(start='12345', end='67890'), has_half_hour_data=None, cost=OVOCost(amount='2.94', currency_unit='GBP'), rates=OVORates(anytime=0.25, standing=0.45))], gas=[OVODailyGas(consumption=14.68, volume=None, interval=OVOInterval(start=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=datetime.timezone.utc), end=datetime.datetime(2024, 1, 1, 23, 59, 59, 999000, tzinfo=datetime.timezone.utc)), meter_readings=OVOMeterReadings(start='12345', end='67890'), has_half_hour_data=None, cost=OVOCost(amount='2.56', currency_unit='GBP'), rates=OVORates(anytime=0.18, standing=0.35))])
+  OVODailyUsage(
+    electricity=list([
+      OVODailyElectricity(
+        consumption=10.24,
+        cost=OVOCost(
+          amount='2.94',
+          currency_unit='GBP',
+        ),
+        has_half_hour_data=None,
+        interval=OVOInterval(
+          end=datetime.datetime(2024, 1, 1, 23, 59, 59, 999000, tzinfo=datetime.timezone.utc),
+          start=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=datetime.timezone.utc),
+        ),
+        meter_readings=OVOMeterReadings(
+          end='67890',
+          start='12345',
+        ),
+        rates=OVORates(
+          anytime=0.25,
+          standing=0.45,
+        ),
+      ),
+    ]),
+    gas=list([
+      OVODailyGas(
+        consumption=14.68,
+        cost=OVOCost(
+          amount='2.56',
+          currency_unit='GBP',
+        ),
+        has_half_hour_data=None,
+        interval=OVOInterval(
+          end=datetime.datetime(2024, 1, 1, 23, 59, 59, 999000, tzinfo=datetime.timezone.utc),
+          start=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=datetime.timezone.utc),
+        ),
+        meter_readings=OVOMeterReadings(
+          end='67890',
+          start='12345',
+        ),
+        rates=OVORates(
+          anytime=0.18,
+          standing=0.35,
+        ),
+        volume=None,
+      ),
+    ]),
+  )
 # ---
 # name: test_get_carbon_intensity[carbon_intensity]
-  OVOCarbonIntensity(forecast=[OVOCarbonIntensityForecast(time_from='2pm', intensity=82, level='low', colour='#0A9928', colour_v2='#0D8426')], current='low', greentime=None)
+  OVOCarbonIntensity(
+    current='low',
+    forecast=list([
+      OVOCarbonIntensityForecast(
+        colour='#0A9928',
+        colour_v2='#0D8426',
+        intensity=82,
+        level='low',
+        time_from='2pm',
+      ),
+    ]),
+    greentime=None,
+  )
 # ---
 # name: test_get_daily_usage[daily_usage]
-  OVODailyUsage(electricity=[OVODailyElectricity(consumption=10.24, interval=OVOInterval(start=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=datetime.timezone.utc), end=datetime.datetime(2024, 1, 1, 23, 59, 59, 999000, tzinfo=datetime.timezone.utc)), meter_readings=OVOMeterReadings(start='12345', end='67890'), has_half_hour_data=None, cost=OVOCost(amount='2.94', currency_unit='GBP'), rates=OVORates(anytime=0.25, standing=0.45))], gas=[OVODailyGas(consumption=14.68, volume=None, interval=OVOInterval(start=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=datetime.timezone.utc), end=datetime.datetime(2024, 1, 1, 23, 59, 59, 999000, tzinfo=datetime.timezone.utc)), meter_readings=OVOMeterReadings(start='12345', end='67890'), has_half_hour_data=None, cost=OVOCost(amount='2.56', currency_unit='GBP'), rates=OVORates(anytime=0.18, standing=0.35))])
+  OVODailyUsage(
+    electricity=list([
+      OVODailyElectricity(
+        consumption=10.24,
+        cost=OVOCost(
+          amount='2.94',
+          currency_unit='GBP',
+        ),
+        has_half_hour_data=None,
+        interval=OVOInterval(
+          end=datetime.datetime(2024, 1, 1, 23, 59, 59, 999000, tzinfo=datetime.timezone.utc),
+          start=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=datetime.timezone.utc),
+        ),
+        meter_readings=OVOMeterReadings(
+          end='67890',
+          start='12345',
+        ),
+        rates=OVORates(
+          anytime=0.25,
+          standing=0.45,
+        ),
+      ),
+    ]),
+    gas=list([
+      OVODailyGas(
+        consumption=14.68,
+        cost=OVOCost(
+          amount='2.56',
+          currency_unit='GBP',
+        ),
+        has_half_hour_data=None,
+        interval=OVOInterval(
+          end=datetime.datetime(2024, 1, 1, 23, 59, 59, 999000, tzinfo=datetime.timezone.utc),
+          start=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=datetime.timezone.utc),
+        ),
+        meter_readings=OVOMeterReadings(
+          end='67890',
+          start='12345',
+        ),
+        rates=OVORates(
+          anytime=0.18,
+          standing=0.35,
+        ),
+        volume=None,
+      ),
+    ]),
+  )
 # ---
 # name: test_get_footprint[footprint]
-  OVOFootprint(from_='2024-01-01T00:00:00Z', to='2024-01-01T23:59:59.999000Z', carbon_reduction_product_ids=[], carbon_footprint=OVOCarbonFootprint(carbon_kg=2200.1234, carbon_saved_kg=0.0, k_wh=1578.3246, breakdown=OVOFootprintBreakdown(electricity=OVOFootprintElectricity(carbon_kg=200.1234, carbon_saved_kg=230.02, k_wh=65645.92), gas=OVOFootprintGas(carbon_kg=2000.1234, carbon_saved_kg=340.02, k_wh=10664.74363579))))
+  OVOFootprint(
+    carbon_footprint=OVOCarbonFootprint(
+      breakdown=OVOFootprintBreakdown(
+        electricity=OVOFootprintElectricity(
+          carbon_kg=200.1234,
+          carbon_saved_kg=230.02,
+          k_wh=65645.92,
+        ),
+        gas=OVOFootprintGas(
+          carbon_kg=2000.1234,
+          carbon_saved_kg=340.02,
+          k_wh=10664.74363579,
+        ),
+      ),
+      carbon_kg=2200.1234,
+      carbon_saved_kg=0.0,
+      k_wh=1578.3246,
+    ),
+    carbon_reduction_product_ids=list([
+    ]),
+    from_='2024-01-01T00:00:00Z',
+    to='2024-01-01T23:59:59.999000Z',
+  )
 # ---
 # name: test_get_half_hourly_usage[half_hourly_usage]
-  OVOHalfHourUsage(electricity=[OVOHalfHour(consumption=0.5, interval=OVOInterval(start=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=datetime.timezone.utc), end=datetime.datetime(2024, 1, 1, 0, 30, tzinfo=datetime.timezone.utc)), unit='kWh')], gas=[OVOHalfHour(consumption=0.2, interval=OVOInterval(start=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=datetime.timezone.utc), end=datetime.datetime(2024, 1, 1, 0, 30, tzinfo=datetime.timezone.utc)), unit='m³')])
+  OVOHalfHourUsage(
+    electricity=list([
+      OVOHalfHour(
+        consumption=0.5,
+        interval=OVOInterval(
+          end=datetime.datetime(2024, 1, 1, 0, 30, tzinfo=datetime.timezone.utc),
+          start=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=datetime.timezone.utc),
+        ),
+        unit='kWh',
+      ),
+    ]),
+    gas=list([
+      OVOHalfHour(
+        consumption=0.2,
+        interval=OVOInterval(
+          end=datetime.datetime(2024, 1, 1, 0, 30, tzinfo=datetime.timezone.utc),
+          start=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=datetime.timezone.utc),
+        ),
+        unit='m³',
+      ),
+    ]),
+  )
 # ---

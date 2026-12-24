@@ -1,13 +1,19 @@
 """Tests for the client module."""
 
+from copy import deepcopy
 from datetime import datetime, timedelta
 
-from aioresponses import aioresponses
+from aiointercept import aiointercept
 import pytest
 from syrupy.assertion import SnapshotAssertion
 
 from ovoenergy import OVOEnergy
-from ovoenergy.const import AUTH_LOGIN_URL, AUTH_TOKEN_URL, USAGE_DAILY_URL
+from ovoenergy.const import (
+    AUTH_LOGIN_URL,
+    AUTH_TOKEN_URL,
+    BOOTSTRAP_GRAPHQL_URL,
+    USAGE_DAILY_URL,
+)
 from ovoenergy.exceptions import (
     OVOEnergyAPINoCookies,
     OVOEnergyAPINotAuthorized,
@@ -15,13 +21,20 @@ from ovoenergy.exceptions import (
     OVOEnergyNoAccount,
 )
 
-from . import ACCOUNT, ACCOUNT_BAD, PASSWORD, RESPONSE_JSON_AUTH, USERNAME
+from . import (
+    ACCOUNT,
+    ACCOUNT_BAD,
+    PASSWORD,
+    RESPONSE_JSON_AUTH,
+    RESPONSE_JSON_BOOTSTRAP_ACCOUNTS,
+    USERNAME,
+)
 
 
 @pytest.mark.asyncio
 async def test_authorize(
     ovoenergy_client: OVOEnergy,
-    mock_aioresponse: aioresponses,
+    mock_aioresponse: aiointercept,
     snapshot: SnapshotAssertion,
 ) -> None:
     """Test authorize."""
@@ -57,7 +70,7 @@ async def test_authorize(
 @pytest.mark.asyncio
 async def test_bootstrap(
     ovoenergy_client: OVOEnergy,
-    mock_aioresponse: aioresponses,
+    mock_aioresponse: aiointercept,
     snapshot: SnapshotAssertion,
 ) -> None:
     """Test bootstrap."""
@@ -69,9 +82,30 @@ async def test_bootstrap(
 
 
 @pytest.mark.asyncio
+async def test_bootstrap_null_supply_points(
+    ovoenergy_client: OVOEnergy,
+    mock_aioresponse: aiointercept,
+) -> None:
+    """Test bootstrap when OVO sends null supply points."""
+    await ovoenergy_client.authenticate(USERNAME, PASSWORD)
+
+    response = deepcopy(RESPONSE_JSON_BOOTSTRAP_ACCOUNTS)
+    edges = response["data"]["customer_nextV1"]["customerAccountRelationships"]["edges"]
+    edges[0]["node"]["account"]["accountSupplyPoints"] = None
+
+    mock_aioresponse.clear()
+    mock_aioresponse.post(BOOTSTRAP_GRAPHQL_URL, payload=response)
+
+    bootstrap = await ovoenergy_client.bootstrap_accounts()
+
+    assert bootstrap.account_ids == [ACCOUNT]
+    assert bootstrap.accounts[0].supplies == []
+
+
+@pytest.mark.asyncio
 async def test_get_daily_usage(
     ovoenergy_client: OVOEnergy,
-    mock_aioresponse: aioresponses,
+    mock_aioresponse: aiointercept,
     snapshot: SnapshotAssertion,
 ) -> None:
     """Test get daily usage."""
@@ -90,7 +124,7 @@ async def test_get_daily_usage(
 @pytest.mark.asyncio
 async def test_get_half_hourly_usage(
     ovoenergy_client: OVOEnergy,
-    mock_aioresponse: aioresponses,
+    mock_aioresponse: aiointercept,
     snapshot: SnapshotAssertion,
 ) -> None:
     """Test get half hourly usage."""
@@ -109,7 +143,7 @@ async def test_get_half_hourly_usage(
 @pytest.mark.asyncio
 async def test_get_footprint(
     ovoenergy_client: OVOEnergy,
-    mock_aioresponse: aioresponses,
+    mock_aioresponse: aiointercept,
     snapshot: SnapshotAssertion,
 ) -> None:
     """Test get footprint."""
@@ -128,7 +162,7 @@ async def test_get_footprint(
 @pytest.mark.asyncio
 async def test_get_carbon_intensity(
     ovoenergy_client: OVOEnergy,
-    mock_aioresponse: aioresponses,
+    mock_aioresponse: aiointercept,
     snapshot: SnapshotAssertion,
 ) -> None:
     """Test get carbon intensity."""
@@ -142,7 +176,7 @@ async def test_get_carbon_intensity(
 @pytest.mark.asyncio
 async def test_bootstrap_custom_account(
     ovoenergy_client: OVOEnergy,
-    mock_aioresponse: aioresponses,
+    mock_aioresponse: aiointercept,
     snapshot: SnapshotAssertion,
 ) -> None:
     """Test bootstrap custom account."""
@@ -160,7 +194,7 @@ async def test_bootstrap_custom_account(
 @pytest.mark.asyncio
 async def test_bad_account(
     ovoenergy_client: OVOEnergy,
-    mock_aioresponse: aioresponses,
+    mock_aioresponse: aiointercept,
 ) -> None:
     """Test bad account."""
     await ovoenergy_client.authenticate(USERNAME, PASSWORD)
@@ -177,7 +211,7 @@ async def test_bad_account(
 @pytest.mark.asyncio
 async def test_no_cookies(
     ovoenergy_client: OVOEnergy,
-    mock_aioresponse: aioresponses,
+    mock_aioresponse: aiointercept,
 ) -> None:
     """Test no cookies."""
     await ovoenergy_client.authenticate(USERNAME, PASSWORD)
@@ -194,7 +228,7 @@ async def test_no_cookies(
 @pytest.mark.asyncio
 async def test_no_auth(
     ovoenergy_client: OVOEnergy,
-    mock_aioresponse: aioresponses,
+    mock_aioresponse: aiointercept,
 ) -> None:
     """Test no auth."""
     await ovoenergy_client.authenticate(USERNAME, PASSWORD)
@@ -211,7 +245,7 @@ async def test_no_auth(
 @pytest.mark.asyncio
 async def test_oauth_expired(
     ovoenergy_client: OVOEnergy,
-    mock_aioresponse: aioresponses,
+    mock_aioresponse: aiointercept,
 ) -> None:
     """Test oauth expired."""
     an_hour_ago = datetime.now() - timedelta(hours=1)
@@ -242,7 +276,7 @@ async def test_oauth_expired(
 @pytest.mark.asyncio
 async def test_forbidden(
     ovoenergy_client: OVOEnergy,
-    mock_aioresponse: aioresponses,
+    mock_aioresponse: aiointercept,
 ) -> None:
     """Test forbidden."""
     await ovoenergy_client.authenticate(USERNAME, PASSWORD)
@@ -263,7 +297,7 @@ async def test_forbidden(
 @pytest.mark.asyncio
 async def test_auth_not_found(
     ovoenergy_client: OVOEnergy,
-    mock_aioresponse: aioresponses,
+    mock_aioresponse: aiointercept,
 ) -> None:
     """Test auth endpoint not found."""
     mock_aioresponse.clear()
@@ -280,7 +314,7 @@ async def test_auth_not_found(
 @pytest.mark.asyncio
 async def test_auth_code_not_found(
     ovoenergy_client: OVOEnergy,
-    mock_aioresponse: aioresponses,
+    mock_aioresponse: aiointercept,
 ) -> None:
     """Test auth endpoint code not found."""
     mock_aioresponse.clear()
@@ -296,7 +330,7 @@ async def test_auth_code_not_found(
 @pytest.mark.asyncio
 async def test_auth_code_unknown(
     ovoenergy_client: OVOEnergy,
-    mock_aioresponse: aioresponses,
+    mock_aioresponse: aiointercept,
 ) -> None:
     """Test auth token not found."""
     mock_aioresponse.clear()
@@ -313,7 +347,7 @@ async def test_auth_code_unknown(
 @pytest.mark.asyncio
 async def test_auth_token_not_found(
     ovoenergy_client: OVOEnergy,
-    mock_aioresponse: aioresponses,
+    mock_aioresponse: aiointercept,
 ) -> None:
     """Test auth token not found."""
     mock_aioresponse.clear()
