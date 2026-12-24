@@ -311,7 +311,7 @@ class OVOEnergy:
                 continue
 
             supplies: list[Supply] = []
-            for supply in edge["node"]["account"]["accountSupplyPoints"]:
+            for supply in edge["node"]["account"]["accountSupplyPoints"] or []:
                 if "supplyPoint" not in supply:
                     _LOGGER.warning(
                         "Missing 'data.customer_nextV1.customerAccountRelationships.edges[X].node.account.accountSupplyPoints[X].supplyPoint' key in response"
