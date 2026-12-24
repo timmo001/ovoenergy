@@ -7,22 +7,30 @@ on:
     types:
       - published
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag of the release to publish"
+        required: true
+        type: string
 
-env:
-  MODULE_NAME: ovoenergy
+permissions:
+  contents: read
 
 jobs:
   deploy:
     name: 🚀 Linux - Deploy Module
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       id-token: write
+    env:
+      VERSION: ${{ github.event.release.tag_name || inputs.tag }}
     steps:
       - name: ⤵️ Check out code from GitHub
         uses: actions/checkout@v7
         with:
-          ref: "master"
-          token: ${{ secrets.PUSH_TOKEN }}
+          ref: "refs/tags/${{ env.VERSION }}"
+          persist-credentials: false
       - name: 🏗 Set up Python
         uses: actions/setup-python@v7
         with:
@@ -32,61 +40,16 @@ jobs:
       - name: 🏗 Install build tooling
         run: |
           python -m pip install --upgrade setuptools wheel twine
-      - name: 🔢 Get old version
-        id: get-version-old
+      # The committed version is a placeholder; the release tag is the version
+      - name: 🔢 Set version from release tag
         run: |
-          result=$(python script/get_version.py)
-          echo "version=$result" >> $GITHUB_OUTPUT
-      - name: 🔢 Set correct version - Development
-        if: ${{ github.event_name != 'release' }}
-        run: |
-          python script/set_dev_version.py
-      - name: 🔢 Set correct version - Release
-        if: ${{ github.event_name == 'release' }}
-        run: |
-          python script/set_release_version.py
-      - name: 🔢 Get current version
-        id: get-version-current
-        run: |
-          result=$(python script/get_version.py)
-          echo "version=$result" >> $GITHUB_OUTPUT
-      - name: ⤵️ Pull latest changes from GitHub
-        run: |
-          git pull --ff
-      - name: 🖊 Commit
-        uses: stefanzweifel/git-auto-commit-action@v7.3.1
-        env:
-          GITHUB_TOKEN: ${{ secrets.PUSH_TOKEN }}
-        with:
-          commit_message: |
-            Bump ${{ env.MODULE_NAME }} version to ${{ steps.get-version-current.outputs.version }}
+          sed -i -E "s/version=\"[^\"]+\"/version=\"$VERSION\"/" setup.py
+          test "$(python setup.py --version)" = "$VERSION"
       - name: 🏗 Build distributions
         run: |
           python setup.py sdist bdist_wheel
+          python -m twine check --strict dist/*
       - name: Publish package distributions to PyPI
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
           verbose: true
-      - name: 🔢 Increment version - Development
-        if: ${{ github.event_name != 'release' }}
-        run: |
-          python script/increment_version_dev.py
-      - name: 🔢 Increment version - Release
-        if: ${{ github.event_name == 'release' }}
-        run: |
-          python script/increment_version_release.py
-      - name: 🔢 Get new version
-        id: get-version-new
-        run: |
-          result=$(python script/get_version.py)
-          echo "version=$result" >> $GITHUB_OUTPUT
-      - name: ⤵️ Pull latest changes from GitHub
-        run: |
-          git pull --ff
-      - name: 🖊 Commit
-        uses: stefanzweifel/git-auto-commit-action@v7.3.1
-        env:
-          GITHUB_TOKEN: ${{ secrets.PUSH_TOKEN }}
-        with:
-          commit_message: |
-            Bump ${{ env.MODULE_NAME }} version to ${{ steps.get-version-new.outputs.version }}

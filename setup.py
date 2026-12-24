@@ -22,5 +22,6 @@ setup(
     install_requires=requirements,
     packages=find_packages(exclude=["tests", "generator"]),
     python_requires=">=3.11",
-    version="3.0.3.dev0",
+    # Placeholder; deploy.yml sets it from the release tag
+    version="0.0.0",
 )
