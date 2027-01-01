@@ -6,4 +6,4 @@ pytest-socket==0.8.1
 pytest-sugar==1.1.1
 pytest-timeout==2.4.0
 pytest==9.2.0
-syrupy==7.0.4
+syrupy==8.0.2
